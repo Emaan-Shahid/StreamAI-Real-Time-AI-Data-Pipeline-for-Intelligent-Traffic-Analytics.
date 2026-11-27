@@ -1,0 +1,40 @@
+{
+  "accuracy": 0.9355,
+  "precision_weighted": 0.9356,
+  "recall_weighted": 0.9355,
+  "f1_weighted": 0.9355,
+  "confusion_matrix": [
+    [
+      2591,
+      119,
+      0
+    ],
+    [
+      116,
+      1753,
+      74
+    ],
+    [
+      0,
+      78,
+      1269
+    ]
+  ],
+  "test_rows": 6000,
+  "feature_importance": {
+    "numeric__average_speed": 0.3282,
+    "numeric__vehicle_count": 0.3193,
+    "numeric__time_hour": 0.098,
+    "numeric__temperature": 0.0507,
+    "numeric__day_of_week": 0.0443,
+    "categorical__location_City_Center": 0.0217,
+    "categorical__location_Highway_1": 0.0213,
+    "categorical__weather_clear": 0.02,
+    "categorical__weather_cloudy": 0.0198,
+    "categorical__weather_fog": 0.0184,
+    "categorical__location_Industrial_Zone": 0.0171,
+    "categorical__weather_storm": 0.015,
+    "categorical__weather_rain": 0.0136,
+    "categorical__location_Main_Road": 0.0127
+  }
+}
