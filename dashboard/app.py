@@ -57,8 +57,8 @@ def render_trends(df: pd.DataFrame) -> None:
                         title="Average speed (km/h) over time")
     for fig in (fig_count, fig_speed):
         fig.update_layout(xaxis_title=None, legend_title=None, margin=dict(t=50, b=10))
-    left.plotly_chart(fig_count, use_container_width=True)
-    right.plotly_chart(fig_speed, use_container_width=True)
+    left.plotly_chart(fig_count, width="stretch")
+    right.plotly_chart(fig_speed, width="stretch")
 
 
 def render_location_stats(df: pd.DataFrame) -> None:
@@ -69,7 +69,7 @@ def render_location_stats(df: pd.DataFrame) -> None:
                        color_discrete_map=COLORS, category_orders={"congestion_label": LEVEL_ORDER},
                        title="Predicted congestion by location")
     fig.update_layout(xaxis_title=None, yaxis_title="readings", legend_title=None)
-    left.plotly_chart(fig, use_container_width=True)
+    left.plotly_chart(fig, width="stretch")
 
     stats = api_get("/stats/locations", {"minutes": 60})
     if stats:
@@ -78,14 +78,18 @@ def render_location_stats(df: pd.DataFrame) -> None:
             "avg_vehicle_count": "Avg vehicles", "avg_speed": "Avg speed (km/h)",
             "avg_congestion": "Avg level (0-2)", "high_congestion_pct": "% High"})
         right.markdown("**Last 60 minutes**")
-        right.dataframe(table, hide_index=True, use_container_width=True)
+        right.dataframe(table, hide_index=True, width="stretch")
 
 
 def render_whatif() -> None:
     """Manual prediction form. The result is kept in session_state so the
-    auto-refresh does not wipe it."""
+    auto-refresh does not wipe it.
+
+    The form key ("whatif_form") and the session key ("whatif_result") must differ:
+    Streamlit forbids writing to a session_state key that a widget already owns.
+    """
     with st.sidebar.expander("What-if prediction", expanded=False):
-        with st.form("whatif"):
+        with st.form("whatif_form"):
             location = st.selectbox("Location", VALID_LOCATIONS)
             weather = st.selectbox("Weather", VALID_WEATHER)
             vehicles = st.number_input("Vehicle count", 0, 1000, 150)
@@ -97,10 +101,10 @@ def render_whatif() -> None:
                 response = requests.post(f"{API_URL}/predict", timeout=10, json={
                     "vehicle_count": int(vehicles), "average_speed": speed,
                     "weather": weather, "temperature": temperature, "location": location})
-                st.session_state["whatif"] = response.json()
+                st.session_state["whatif_result"] = response.json()
             except requests.RequestException:
-                st.session_state["whatif"] = {"detail": "API unreachable"}
-        result = st.session_state.get("whatif")
+                st.session_state["whatif_result"] = {"detail": "API unreachable"}
+        result = st.session_state.get("whatif_result")
         if result:
             if "congestion_label" in result:
                 st.success(f"{ICONS[result['congestion_label']]} {result['congestion_label']} "
@@ -143,7 +147,7 @@ def render_dashboard(limit: int) -> None:
 
     with st.expander("Latest readings (raw)"):
         st.dataframe(df.sort_values("event_time", ascending=False).head(30),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
 
 
 # ---------------- page ----------------
