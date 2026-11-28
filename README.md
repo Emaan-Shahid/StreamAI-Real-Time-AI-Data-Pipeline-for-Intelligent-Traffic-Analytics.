@@ -58,6 +58,8 @@ claim about real-world traffic accuracy. Real data would be the next step.
 ![Locations](docs/screenshots/dashboard_locations.png)
 ![Rejected events](docs/screenshots/psql_results.png)
 
+The dashboard link is generated fresh on every run (Cloudflare quick tunnels are temporary), so see the screenshots above for a preview.
+
 ## 8. How to Run
 **Docker (local):**
 ```bash
