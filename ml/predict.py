@@ -2,7 +2,7 @@
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -25,6 +25,7 @@ def load_model():
         if not MODEL_PATH.exists():
             raise FileNotFoundError(f"{MODEL_PATH} not found. Run: python ml/train.py")
         _model = joblib.load(MODEL_PATH)
+        _model.named_steps["model"].n_jobs = 1  # faster for small requests
     return _model
 
 
@@ -61,6 +62,22 @@ def predict_congestion(vehicle_count: int, average_speed: float, weather: str,
                           for c, p in zip(model.classes_, probabilities)},
     }
 
+def predict_batch(rows: List[Dict]) -> List[Dict]:
+    """Predict congestion for many rows at once. Each row needs the FEATURE_ORDER keys."""
+    if not rows:
+        return []
+    frame = pd.DataFrame(rows)[FEATURE_ORDER]
+    model = load_model()
+    probabilities = model.predict_proba(frame)
+    results = []
+    for probs in probabilities:
+        level = int(model.classes_[probs.argmax()])
+        results.append({
+            "congestion_level": level,
+            "congestion_label": LEVEL_NAMES[level],
+            "confidence": round(float(probs.max()), 3),
+        })
+    return results
 
 if __name__ == "__main__":
     # Quick manual check
